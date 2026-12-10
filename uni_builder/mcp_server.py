@@ -4,6 +4,7 @@ from mcp.server.fastmcp import FastMCP
 from uni_builder.core.detector import detect_project
 from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.pipeline import run_build
+from uni_builder.integrations.adb import ADBManager
 
 mcp = FastMCP("UNI-Builder")
 
@@ -38,6 +39,19 @@ def install_android_apk(apk: str) -> dict:
         return {"success": False, "error": "Valid APK file not found."}
     result = subprocess.run(["adb", "install", "-r", str(path)], capture_output=True, text=True, timeout=180)
     return {"success": result.returncode == 0, "output": result.stdout, "error": result.stderr}
+
+@mcp.tool()
+def transfer_android_apk(apk: str, device: str) -> dict:
+    """Transfer an APK to the Downloads directory of an Android device."""
+    path = Path(apk).expanduser().resolve()
+    if not path.is_file() or path.suffix.lower() != ".apk":
+        return {"success": False, "error": "Valid APK file not found."}
+    try:
+        output = ADBManager().push(path, device)
+        return {"success": True, "output": output}
+    except Exception as exc:
+        return {"success": False, "error": str(exc)}
+
 
 @mcp.tool()
 def get_build_report(project: str) -> dict:
