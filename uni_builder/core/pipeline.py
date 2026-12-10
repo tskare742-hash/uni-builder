@@ -141,6 +141,11 @@ def run_build(project, release=False):
     report = {
         "project": str(project),
         "release": release,
+        "variant": "release" if release else "debug",
+        "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "report_version": "1.0",
+        "output_directory": str(project / "dist" / "apk"),
+        "apk_size_bytes": 0,
         "status": "failed",
         "technology": [],
         "apk": None,
@@ -177,6 +182,7 @@ def run_build(project, release=False):
         signed_apk = sign_apk(destination)
 
         report["apk"] = str(signed_apk)
+        report["apk_size_bytes"] = signed_apk.stat().st_size
         report["signed"] = signed_apk != destination
         report["status"] = "success"
 
