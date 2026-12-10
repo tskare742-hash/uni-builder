@@ -163,7 +163,7 @@ def run_build(project, release=False):
         output.mkdir(parents=True, exist_ok=True)
 
         apk = apks[0]
-        destination = output / apk.name
+        destination = output / f"{apk.stem}-{time.strftime(chr(37)+chr(89)+chr(109)+chr(100)+chr(72)+chr(77)+chr(83))}{apk.suffix}"
 
         if apk.resolve() != destination.resolve():
             shutil.copy2(apk, destination)
