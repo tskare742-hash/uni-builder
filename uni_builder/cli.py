@@ -7,6 +7,7 @@ from rich.table import Table
 from uni_builder.core.scanner import scan_project
 from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.detector import detect_project
+from uni_builder.core.pipeline import run_build
 from uni_builder.engines import GradleEngine, FlutterEngine
 
 app = typer.Typer(
@@ -78,32 +79,24 @@ def detect(project: Path):
         raise typer.Exit(1)
 
 
+
 @app.command()
 def build(
     project: Path,
-    release: bool = typer.Option(False, "--release", help="Build release APK"),
+    release: bool = typer.Option(
+        False, "--release", help="Build release APK"
+    ),
 ):
-    """Automatically build an Android APK."""
+    """Build Android APK automatically for supported technologies."""
     try:
-        info = detect_project(project)
-        technologies = info["technologies"]
-
-        if "Flutter" in technologies:
-            engine = FlutterEngine()
-        elif "Gradle" in technologies or "Android Native" in technologies:
-            engine = GradleEngine()
-        else:
-            console.print("[red]Unsupported Android project technology.[/red]")
-            raise typer.Exit(1)
-
-        console.print(f"[cyan]Selected engine: {engine.name}[/cyan]")
-        console.print("[yellow]Starting APK build...[/yellow]")
-
-        apk = engine.build(project, release=release)
-
-        console.print(f"\n[green]APK successfully built: {apk}[/green]")
-
-    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        console.print("[cyan]Starting universal APK build...[/cyan]")
+        apk = run_build(project, release)
+        console.print(f"
+[green]Build successful: {apk}[/green]")
+        console.print(
+            f"[cyan]Build report: {project.resolve() / 'dist' / 'build-report.json'}[/cyan]"
+        )
+    except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
         console.print(f"[red]Build failed: {exc}[/red]")
         raise typer.Exit(1)
 
