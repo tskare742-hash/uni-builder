@@ -8,6 +8,7 @@ from uni_builder.core.scanner import scan_project
 from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.detector import detect_project
 from uni_builder.core.pipeline import run_build
+from uni_builder.integrations.adb import ADBManager
 from uni_builder.engines import GradleEngine, FlutterEngine
 
 app = typer.Typer(
@@ -102,3 +103,40 @@ def build(
 
 if __name__ == "__main__":
     app()
+
+
+@app.command("devices")
+def devices():
+    """List connected Android devices."""
+    try:
+        for device in ADBManager().devices():
+            console.print(f"[green]{device}[/green]")
+    except Exception as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command("install-apk")
+def install_apk(apk: Path, device: str):
+    """Install APK on a specified Android device."""
+    apk = apk.expanduser().resolve()
+    if not apk.is_file() or apk.suffix.lower() != ".apk":
+        raise typer.BadParameter("Valid APK file required.")
+    try:
+        console.print(ADBManager().install(apk, device))
+    except Exception as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command("push-apk")
+def push_apk(apk: Path, device: str):
+    """Transfer APK to Android Downloads directory."""
+    apk = apk.expanduser().resolve()
+    if not apk.is_file() or apk.suffix.lower() != ".apk":
+        raise typer.BadParameter("Valid APK file required.")
+    try:
+        console.print(ADBManager().push(apk, device))
+    except Exception as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1)
