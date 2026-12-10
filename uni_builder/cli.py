@@ -91,8 +91,7 @@ def build(
     try:
         console.print("[cyan]Starting universal APK build...[/cyan]")
         apk = run_build(project, release)
-        console.print(f"
-[green]Build successful: {apk}[/green]")
+        console.print(f"\n[green]APK successfully created: {apk}[/green]")
         console.print(
             f"[cyan]Build report: {project.resolve() / 'dist' / 'build-report.json'}[/cyan]"
         )
