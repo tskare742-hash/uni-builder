@@ -5,6 +5,13 @@ services:
       dockerfile: docker/Dockerfile
     volumes:
       - ../:/workspace
+      - /home/o/Android/Sdk:/opt/android-sdk:ro
+      - uni-builder-gradle:/root/.gradle
     working_dir: /workspace
     environment:
+      JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
       ANDROID_HOME: /opt/android-sdk
+      ANDROID_SDK_ROOT: /opt/android-sdk
+
+volumes:
+  uni-builder-gradle:
