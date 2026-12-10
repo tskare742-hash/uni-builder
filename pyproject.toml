@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "uni-builder"
+version = "0.1.0"
+description = "Universal Android APK Builder"
+requires-python = ">=3.11"
+dependencies = ["typer>=0.15", "rich>=13.9", "pydantic>=2.10", "PyYAML>=6"]
+
+[project.optional-dependencies]
+desktop = ["PySide6>=6.8"]
+mcp = ["mcp>=1.0"]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+uni-builder = "uni_builder.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["uni_builder"]

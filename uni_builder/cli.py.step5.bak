@@ -1,0 +1,196 @@
+from pathlib import Path
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from uni_builder.core.scanner import scan_project
+from uni_builder.core.package_id import detect_package_id
+from uni_builder.core.engine import build_project
+from uni_builder.integrations.adb import ADBManager
+
+app = typer.Typer(help="UNI-Builder Android APK Builder")
+console = Console()
+
+@app.callback(invoke_without_command=True)
+def main(ctx: typer.Context):
+    if ctx.invoked_subcommand is None:
+        console.print("UNI-Builder: use scan, build or devices.")
+
+@app.command()
+def scan(project: Path):
+    info = scan_project(project)
+    package = detect_package_id(project)
+
+    table = Table(title="UNI-Builder Project Analysis")
+    table.add_column("Property")
+    table.add_column("Result")
+    table.add_row("Project", info["root"])
+    table.add_row("Package ID", package or "Unknown")
+
+    for tech in info["technologies"]:
+        table.add_row("Technology", tech)
+
+    console.print(table)
+
+@app.command()
+def build(project: Path, variant: str = "Debug"):
+    try:
+        result = build_project(project, variant)
+
+        if not result["success"]:
+            raise RuntimeError(result["error"])
+
+        console.print("[green]Build successful![/green]")
+
+        for apk in result["apks"]:
+            console.print(f"[cyan]Saved APK: {apk}[/cyan]")
+
+    except Exception as error:
+        console.print(f"[red]Build failed: {error}[/red]")
+        raise typer.Exit(1)
+
+@app.command()
+def devices():
+    try:
+        connected = ADBManager().devices()
+        if not connected:
+            console.print("[yellow]No authorized Android devices found.[/yellow]")
+            return
+
+        for device in connected:
+            console.print(f"[green]{device}[/green]")
+
+    except Exception as error:
+        console.print(f"[red]{error}[/red]")
+
+@app.command()
+def install(apk: Path, device: str):
+    try:
+        console.print(ADBManager().install(apk.resolve(), device))
+        console.print("[green]Installation successful![/green]")
+    except Exception as error:
+        console.print(f"[red]Installation failed: {error}[/red]")
+        raise typer.Exit(1)
+
+@app.command()
+def push(apk: Path, device: str):
+    try:
+        console.print(ADBManager().push(apk.resolve(), device))
+        console.print("[green]APK copied to Download folder![/green]")
+    except Exception as error:
+        console.print(f"[red]Transfer failed: {error}[/red]")
+        raise typer.Exit(1)
+
+if __name__ == "__main__":
+    app()
+
+
+@app.command()
+def deploy(device: str = ""):
+    """Install and copy the latest APK to an Android device."""
+    from uni_builder.integrations.adb import ADBManager
+
+    output = Path.home() / "uni-builder" / "output"
+    apks = sorted(output.glob("*.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
+
+    if not apks:
+        console.print("[red]No APK found. Build a project first.[/red]")
+        raise typer.Exit(1)
+
+    manager = ADBManager()
+
+    try:
+        connected = manager.devices()
+        if not connected:
+            console.print("[red]No authorized Android device found.[/red]")
+            raise typer.Exit(1)
+
+        selected = device or connected[0]
+        if selected not in connected:
+            console.print("[red]Selected device is not connected.[/red]")
+            raise typer.Exit(1)
+
+        apk = apks[0]
+        console.print(f"APK: {apk}")
+        console.print(f"Device: {selected}")
+
+        if not typer.confirm("Install this APK and copy it to Downloads?"):
+            raise typer.Exit()
+
+        console.print(manager.install(apk, selected))
+        console.print(manager.push(apk, selected))
+        console.print("[green]Deployment completed successfully![/green]")
+
+    except typer.Exit:
+        raise
+    except Exception as error:
+        console.print(f"[red]Deployment failed: {error}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command()
+def detect(project: Path):
+    """Detect project technologies accurately."""
+    from uni_builder.core.detector import detect_technologies
+    from uni_builder.core.package_id import detect_package_info
+
+    try:
+        result = detect_technologies(project)
+        package = detect_package_info(project)
+
+        table = Table(title="UNI-Builder Universal Detection")
+        table.add_column("Property")
+        table.add_column("Result")
+
+        table.add_row("Project", result["project"])
+        table.add_row("Package ID", package["package_id"] or "Not verified")
+        table.add_row("Package source", package["source"])
+
+        for item in result["evidence"]:
+            table.add_row(item["technology"], item["confidence"])
+
+        console.print(table)
+
+    except Exception as error:
+        console.print(f"[red]Detection failed: {error}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command()
+def doctor():
+    """Check installed build technologies and Android environment."""
+    from rich.table import Table
+    from uni_builder.core.environment import inspect_environment, connected_devices
+
+    results = inspect_environment()
+    table = Table(title="UNI-Builder Environment Diagnostics")
+    table.add_column("Technology")
+    table.add_column("Status")
+    table.add_column("Version")
+    table.add_column("Location")
+
+    for item in results:
+        status = item["status"]
+        color = "green" if status == "INSTALLED" else "yellow" if status == "CHECK" else "red"
+        table.add_row(
+            item["name"],
+            f"[{color}]{status}[/{color}]",
+            item["version"],
+            item["path"]
+        )
+
+    console.print(table)
+
+    devices = connected_devices()
+    console.print("\n[bold]Connected Android devices[/bold]")
+    if devices:
+        for device in devices:
+            console.print(f"[green]{device}[/green]")
+    else:
+        console.print("[yellow]No authorized Android devices detected.[/yellow]")
+
+    missing = [x["name"] for x in results if x["status"] == "MISSING"]
+    if missing:
+        console.print("\n[yellow]Missing tools:[/yellow] " + ", ".join(missing))
+    else:
+        console.print("\n[green]All checked tools are installed.[/green]")
