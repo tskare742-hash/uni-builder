@@ -1,15 +1,15 @@
-from pathlib import Path
 import subprocess
+from pathlib import Path
+
 import typer
 from rich.console import Console
 from rich.table import Table
 
-from uni_builder.core.scanner import scan_project
-from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.detector import detect_project
+from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.pipeline import run_build
+from uni_builder.core.scanner import scan_project
 from uni_builder.integrations.adb import ADBManager
-from uni_builder.engines import GradleEngine, FlutterEngine
 
 app = typer.Typer(
     help="UNI-Builder: Universal Android APK Builder"
@@ -63,9 +63,6 @@ def detect(project: Path):
 
         console.print(table)
 
-        console.print(
-        console.print(f"[green]APK created: {apk}[/green]")
-        )
 
         if not info["supported"]:
             console.print("[yellow]No supported technology detected.[/yellow]")
