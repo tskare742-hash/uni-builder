@@ -16,14 +16,17 @@ def execute(command, cwd):
 
 def install_dependencies(project, technologies):
     if (project / "package.json").exists():
-        if (project / "package-lock.json").exists():
+        if (project / "pnpm-lock.yaml").exists():
+            execute(["pnpm", "install", "--frozen-lockfile"], project)
+        elif (project / "yarn.lock").exists():
+            execute(["yarn", "install", "--frozen-lockfile"], project)
+        elif (project / "package-lock.json").exists():
             execute(["npm", "ci"], project)
         else:
             execute(["npm", "install"], project)
 
     if "Flutter" in technologies:
         execute(["flutter", "pub", "get"], project)
-
 
 def gradle_build(project, release):
     android = project / "android"
