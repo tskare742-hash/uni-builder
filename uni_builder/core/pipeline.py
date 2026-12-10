@@ -101,6 +101,12 @@ def sign_apk(apk):
     key_password = os.getenv("UNI_BUILDER_KEY_PASSWORD")
 
     if not all((alias, store_password, key_password)):
+        raise ValueError("Set UNI_BUILDER_KEY_ALIAS, UNI_BUILDER_STORE_PASSWORD and UNI_BUILDER_KEY_PASSWORD.")
+
+    if not Path(keystore).is_file():
+        raise FileNotFoundError("Configured signing keystore does not exist.")
+
+    if not all((alias, store_password, key_password)):
         raise ValueError("Signing configuration is incomplete.")
 
     signer = shutil.which("apksigner")
