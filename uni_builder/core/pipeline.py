@@ -153,7 +153,9 @@ def run_build(project, release=False):
         "apk": None,
         "signed": False,
         "duration_seconds": 0,
-        "error": None
+        "error": None,
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "output_directory": str(project / "dist" / "apk")
     }
 
     try:
