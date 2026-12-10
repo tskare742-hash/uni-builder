@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 import typer
 from rich.console import Console
 from rich.table import Table
@@ -6,6 +7,7 @@ from rich.table import Table
 from uni_builder.core.scanner import scan_project
 from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.detector import detect_project
+from uni_builder.engines import GradleEngine, FlutterEngine
 
 app = typer.Typer(
     help="UNI-Builder: Universal Android APK Builder"
@@ -73,6 +75,36 @@ def detect(project: Path):
 
     except (ValueError, OSError) as exc:
         console.print(f"[red]Detection failed: {exc}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command()
+def build(
+    project: Path,
+    release: bool = typer.Option(False, "--release", help="Build release APK"),
+):
+    """Automatically build an Android APK."""
+    try:
+        info = detect_project(project)
+        technologies = info["technologies"]
+
+        if "Flutter" in technologies:
+            engine = FlutterEngine()
+        elif "Gradle" in technologies or "Android Native" in technologies:
+            engine = GradleEngine()
+        else:
+            console.print("[red]Unsupported Android project technology.[/red]")
+            raise typer.Exit(1)
+
+        console.print(f"[cyan]Selected engine: {engine.name}[/cyan]")
+        console.print("[yellow]Starting APK build...[/yellow]")
+
+        apk = engine.build(project, release=release)
+
+        console.print(f"\n[green]APK successfully built: {apk}[/green]")
+
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        console.print(f"[red]Build failed: {exc}[/red]")
         raise typer.Exit(1)
 
 
