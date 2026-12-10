@@ -15,7 +15,7 @@ mcp = ["mcp>=1.0"]
 dev = ["pytest>=8", "ruff>=0.9"]
 
 [project.scripts]
-uni-builder = "uni_builder.cli:app"
+uni-builder = "uni_builder.cli:app"\nuni-builder-gui = "uni_builder.desktop.app:main"
 uni-builder-mcp = "uni_builder.mcp_server:main"
 
 [tool.hatch.build.targets.wheel]
