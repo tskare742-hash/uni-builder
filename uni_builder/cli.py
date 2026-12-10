@@ -63,7 +63,7 @@ def detect(project: Path):
         console.print(table)
 
         console.print(
-            f"\n[green]Detected {len(info['technologies'])} technologies.[/green]"
+        console.print(f"[green]APK created: {apk}[/green]")
         )
 
         if not info["supported"]:
