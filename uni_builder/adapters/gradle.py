@@ -1,6 +1,7 @@
-from pathlib import Path
-import subprocess
 import os
+import subprocess
+from pathlib import Path
+
 
 class GradleAdapter:
 
@@ -41,6 +42,7 @@ class GradleAdapter:
         try:
             result = subprocess.run(
                 command,
+                check=False,
                 cwd=root,
                 text=True,
                 capture_output=True,

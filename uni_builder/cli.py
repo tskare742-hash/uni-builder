@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -5,7 +6,9 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from uni_builder.core.artifacts import verify_apk
 from uni_builder.core.detector import detect_project
+from uni_builder.core.environment import inspect_environment
 from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.pipeline import run_build
 from uni_builder.core.scanner import scan_project
@@ -98,8 +101,6 @@ def build(
         raise typer.Exit(1)
 
 
-if __name__ == "__main__":
-    app()
 
 
 @app.command("devices")
@@ -108,7 +109,7 @@ def devices():
     try:
         for device in ADBManager().devices():
             console.print(f"[green]{device}[/green]")
-    except Exception as exc:
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(1)
 
@@ -121,7 +122,7 @@ def install_apk(apk: Path, device: str):
         raise typer.BadParameter("Valid APK file required.")
     try:
         console.print(ADBManager().install(apk, device))
-    except Exception as exc:
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(1)
 
@@ -134,6 +135,48 @@ def push_apk(apk: Path, device: str):
         raise typer.BadParameter("Valid APK file required.")
     try:
         console.print(ADBManager().push(apk, device))
-    except Exception as exc:
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(1)
+
+
+@app.command()
+def doctor():
+    """Check Android development environment requirements."""
+    table = Table(title="UNI-Builder Environment Diagnostics")
+    table.add_column("Component")
+    table.add_column("Status")
+    table.add_column("Version")
+    table.add_column("Path")
+    for item in inspect_environment():
+        status = item["status"]
+        color = "green" if status == "INSTALLED" else "red"
+        table.add_row(item["name"], f"[{color}]{status}[/{color}]", item["version"], item["path"])
+    console.print(table)
+
+
+@app.command()
+def verify(apk: Path):
+    """Verify APK integrity and Android manifest."""
+    result = verify_apk(apk.expanduser())
+    console.print_json(json.dumps(result))
+    if not result["valid"]:
+        raise typer.Exit(1)
+
+
+@app.command()
+def report(project: Path):
+    """Display the latest build report for a project."""
+    path = project.expanduser().resolve() / "dist" / "build-report.json"
+    if not path.is_file():
+        console.print("[red]Build report not found.[/red]")
+        raise typer.Exit(1)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        console.print_json(json.dumps(data))
+    except (OSError, json.JSONDecodeError) as exc:
+        console.print(f"[red]Unable to read report: {exc}[/red]")
+        raise typer.Exit(1)
+
+if __name__ == "__main__":
+    app()

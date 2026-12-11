@@ -1,4 +1,3 @@
-from pathlib import Path
 from uni_builder.adapters.registry import AdapterRegistry
 
 

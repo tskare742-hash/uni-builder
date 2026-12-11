@@ -4,19 +4,23 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uni-builder"
-version = "0.1.1"
+version = "0.2.0"
 description = "Universal Android APK Builder"
 requires-python = ">=3.11"
 dependencies = ["typer>=0.15", "rich>=13.9", "pydantic>=2.10", "PyYAML>=6"]
 
 [project.optional-dependencies]
 desktop = ["PySide6>=6.8"]
-mcp = ["mcp>=1.0"]
+mcp = ["mcp>=1.0,<2.0"]
 dev = ["pytest>=8", "ruff>=0.9"]
 
 [project.scripts]
-uni-builder = "uni_builder.cli:app"\nuni-builder-gui = "uni_builder.desktop.app:main"
+uni-builder = "uni_builder.cli:app"
+uni-builder-gui = "uni_builder.desktop.app:main"
 uni-builder-mcp = "uni_builder.mcp_server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["uni_builder"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/.venv", "/.venv-core", "/.git", "/output", "/dist", "/build", "/.pytest_cache", "/.ruff_cache", "**/__pycache__", "**/*.pyc", "**/*.bak"]

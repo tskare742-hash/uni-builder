@@ -39,6 +39,7 @@ class FlutterAdapter:
             try:
                 result = subprocess.run(
                     command,
+                    check=False,
                     cwd=root,
                     capture_output=True,
                     text=True,

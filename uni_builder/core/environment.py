@@ -4,6 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+
 def check_tool(name, command, version_args=None):
     executable = shutil.which(command)
     if not executable:
@@ -12,6 +13,7 @@ def check_tool(name, command, version_args=None):
     try:
         result = subprocess.run(
             [executable, *(version_args or ["--version"])],
+            check=False,
             capture_output=True, text=True, timeout=15, shell=False
         )
         output = (result.stdout + "\n" + result.stderr).strip()
@@ -25,7 +27,7 @@ def check_tool(name, command, version_args=None):
             "path": executable,
             "version": version[:100]
         }
-    except Exception as error:
+    except (OSError, subprocess.SubprocessError) as error:
         return {"name": name, "status": "CHECK", "path": executable, "version": str(error)[:100]}
 
 def inspect_environment():
@@ -89,6 +91,7 @@ def connected_devices():
     try:
         result = subprocess.run(
             [adb, "devices"],
+            check=False,
             capture_output=True, text=True, timeout=15, shell=False
         )
         return [
@@ -96,5 +99,5 @@ def connected_devices():
             for line in result.stdout.splitlines()[1:]
             if len(line.split()) >= 2 and line.split()[1] == "device"
         ]
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return []

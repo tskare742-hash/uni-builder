@@ -2,9 +2,8 @@ import json
 import shutil
 import subprocess
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, timezone
-
 
 OUTPUT = Path.home() / "uni-builder" / "output"
 REPORTS = OUTPUT / "reports"
@@ -122,7 +121,7 @@ def export_apks(project: Path, apk_paths):
 
     report = {
         "project": str(project),
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "artifacts": [str(p) for p in exported],
         "verification": checks
     }

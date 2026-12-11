@@ -29,6 +29,7 @@ def inspect_apk(apk: Path):
         try:
             result = subprocess.run(
                 [analyzer, "manifest", "application-id", str(apk)],
+                check=False,
                 capture_output=True, text=True, timeout=30
             )
             value = result.stdout.strip()
@@ -43,6 +44,7 @@ def inspect_apk(apk: Path):
         try:
             result = subprocess.run(
                 [aapt, "dump", "badging", str(apk)],
+                check=False,
                 capture_output=True, text=True, timeout=30
             )
             match = re.search(

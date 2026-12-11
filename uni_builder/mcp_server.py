@@ -1,6 +1,8 @@
 import subprocess
 from pathlib import Path
+
 from mcp.server.fastmcp import FastMCP
+
 from uni_builder.core.detector import detect_project
 from uni_builder.core.package_id import detect_package_id
 from uni_builder.core.pipeline import run_build
@@ -22,13 +24,13 @@ def build_android_apk(project: str, release: bool = False) -> dict:
     try:
         apk = run_build(project, release)
         return {"success": True, "apk": str(apk), "report": str(Path(project).resolve() / "dist" / "build-report.json")}
-    except Exception as exc:
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         return {"success": False, "error": str(exc)}
 
 @mcp.tool()
 def list_android_devices() -> dict:
     """List Android devices connected through ADB."""
-    result = subprocess.run(["adb", "devices", "-l"], capture_output=True, text=True, timeout=20)
+    result = subprocess.run(["adb", "devices", "-l"], check=False, capture_output=True, text=True, timeout=20)
     return {"success": result.returncode == 0, "devices": result.stdout, "error": result.stderr}
 
 @mcp.tool()
@@ -37,7 +39,7 @@ def install_android_apk(apk: str) -> dict:
     path = Path(apk).expanduser().resolve()
     if not path.is_file() or path.suffix.lower() != ".apk":
         return {"success": False, "error": "Valid APK file not found."}
-    result = subprocess.run(["adb", "install", "-r", str(path)], capture_output=True, text=True, timeout=180)
+    result = subprocess.run(["adb", "install", "-r", str(path)], check=False, capture_output=True, text=True, timeout=180)
     return {"success": result.returncode == 0, "output": result.stdout, "error": result.stderr}
 
 @mcp.tool()
@@ -49,7 +51,7 @@ def transfer_android_apk(apk: str, device: str) -> dict:
     try:
         output = ADBManager().push(path, device)
         return {"success": True, "output": output}
-    except Exception as exc:
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         return {"success": False, "error": str(exc)}
 
 

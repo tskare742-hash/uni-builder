@@ -1,11 +1,22 @@
+import subprocess
 import sys
 from pathlib import Path
-from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout,
-    QHBoxLayout, QPushButton, QLabel, QLineEdit,
-    QFileDialog, QTextEdit, QCheckBox
-)
+
 from PySide6.QtCore import QThread, Signal
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QPushButton,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
 from uni_builder.core.detector import detect_project
 from uni_builder.core.pipeline import run_build
 
@@ -22,7 +33,7 @@ class BuildWorker(QThread):
         try:
             apk = run_build(self.project, self.release)
             self.finished_result.emit(f"BUILD SUCCESS\nAPK: {apk}")
-        except Exception as exc:
+        except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
             self.finished_result.emit(f"BUILD FAILED\n{exc}")
 
 
@@ -72,7 +83,7 @@ class MainWindow(QMainWindow):
         try:
             info = detect_project(Path(self.project.text()).expanduser())
             self.output.setPlainText(str(info))
-        except Exception as exc:
+        except (ValueError, OSError) as exc:
             self.output.setPlainText(f"Detection failed: {exc}")
 
     def build(self):

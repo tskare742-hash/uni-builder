@@ -1,5 +1,5 @@
 import subprocess
-from pathlib import Path
+
 
 class ADBManager:
 
@@ -9,6 +9,7 @@ class ADBManager:
     def run(self, *args):
         return subprocess.run(
             [self.adb, *args],
+            check=False,
             capture_output=True,
             text=True,
             timeout=120,
