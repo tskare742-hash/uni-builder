@@ -74,3 +74,68 @@ python -m build
 
 ## License
 MIT
+
+
+# UNI-Builder Usage Guide
+
+## Installation
+
+```bash
+git clone https://github.com/tskare742-hash/uni-builder.git
+cd uni-builder
+python -m venv .venv
+source .venv/bin/activate
+pip install .
+```
+
+## Launch GUI
+
+```bash
+uni-builder-gui
+```
+
+## CLI Commands
+
+```bash
+uni-builder doctor
+uni-builder detect /path/to/project
+uni-builder scan /path/to/project
+uni-builder build /path/to/project
+uni-builder build /path/to/project --release
+uni-builder verify /path/to/application.apk
+uni-builder report /path/to/project
+uni-builder devices
+```
+
+## Building an APK
+
+1. Open UNI-Builder GUI.
+2. Select your Android project folder.
+3. Click Detect Project.
+4. Choose Debug or Release.
+5. Click Build APK.
+6. Find your APK in `dist/apk/`.
+
+## Supported Technologies
+
+- Native Android (Java/Kotlin)
+- Flutter
+- React Native
+- Expo
+- Ionic
+- Capacitor
+- Cordova
+- Gradle
+
+## Requirements
+
+- Python 3.10+
+- Java JDK 17
+- Android SDK and ADB
+- Relevant framework SDK for your project.
+
+## Troubleshooting
+
+Run `uni-builder doctor` to identify missing dependencies.
+
+GitHub: https://github.com/tskare742-hash/uni-builder
